@@ -1,0 +1,38 @@
+/* Ergänzungen für den TripCreator (Basis: ../style.css) */
+main.creator{padding-bottom:calc(env(safe-area-inset-bottom) + 40px);max-width:760px}
+.creator .intro{margin:0}
+.creator details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.creator details.sec > summary{font-size:18px;font-weight:600;list-style:none;justify-content:space-between;gap:12px;min-height:56px}
+.creator details.sec > summary::-webkit-details-marker{display:none}
+.creator details.sec > summary::after{content:'▾';color:var(--muted);transition:transform .2s}
+.creator details.sec[open] > summary::after{transform:rotate(180deg)}
+.creator details.sec > summary .cnt{font-size:12px;font-weight:500;color:var(--muted);margin-left:auto}
+.creator .secbody{padding:0 0 16px;display:flex;flex-direction:column;gap:12px}
+.creator .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.creator .fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.creator .fld.wide{grid-column:1 / -1}
+.creator .fld .hint{font-size:12px;color:var(--muted)}
+.creator .fld .hint.ok{color:var(--green)}
+.creator .fld .hint.bad{color:var(--warn)}
+.creator input[type=text],.creator input[type=number],.creator input[type=datetime-local],.creator select,.creator textarea{
+  width:100%;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-height:44px}
+.creator input:focus,.creator select:focus,.creator textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+.creator textarea{min-height:90px}
+.creator .when{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
+.creator .chk{flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--text)}
+.creator .chk input{width:20px;height:20px;accent-color:var(--green)}
+.creator .item{border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg)}
+.creator .item > summary{font-weight:600;gap:10px;min-height:48px}
+.creator .item > summary .del{margin-left:auto}
+.creator .item .itembody{padding:0 0 12px;display:flex;flex-direction:column;gap:12px}
+.creator .sub{border-left:3px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:10px}
+.creator .sub > h3{font-size:14px;color:var(--muted);font-weight:600}
+.creator .btn.small{min-height:36px;padding:0 12px;font-size:13px}
+.creator .btn.del{background:var(--danger-bg);color:var(--danger)}
+.creator .out{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:4;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+.creator .errs{margin:8px 0 0;padding-left:18px;color:var(--warn);font-size:13px}
+.creator .warns{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.creator .evlist{list-style:none;margin:8px 0 0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.creator .evlist li{display:flex;gap:10px}
+.creator .evlist .t{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.creator .privacy{font-size:12px;color:var(--muted)}

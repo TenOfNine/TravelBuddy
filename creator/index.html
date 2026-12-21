@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Datenschutz: Die Seite darf nur Dateien vom eigenen Server laden und nichts nach außen senden. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0F14">
+<title>TripCreator · TravelBuddy</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="creator.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <span class="eyebrow">TripCreator</span>
+    <div class="right">
+      <span class="pill on" title="Alle Eingaben bleiben in diesem Browser">● Nur lokal</span>
+      <a class="gear" href="../" aria-label="Zu TravelBuddy">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h13M11 6l6 6-6 6"/><path d="M21 4v16"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+<main id="app" class="creator">
+  <p class="muted">Wird geladen …</p>
+</main>
+<script type="module" src="creator.js"></script>
+</body>
+</html>

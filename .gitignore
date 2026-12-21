@@ -1,0 +1,6 @@
+# Echte Reise-Configs gehören nicht ins Repo
+*.travelbuddy.json
+*.code.txt
+*.travelbuddy.txt
+private/
+.DS_Store

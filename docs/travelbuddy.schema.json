@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tenofnine.github.io/TravelBuddy/docs/travelbuddy.schema.json",
+  "title": "TravelBuddy Reise-Config (Schema 1)",
+  "description": "Eine Reise für die TravelBuddy-App. Ausführliche Erklärung: docs/CONFIG.md. Zeiten immer als Ortszeit mit UTC-Offset (YYYY-MM-DDTHH:MM:SS±HH:MM).",
+  "type": "object",
+  "required": ["schema", "trip"],
+  "properties": {
+    "schema": { "const": 1 },
+    "trip": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string" },
+        "id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" },
+        "tz": { "$ref": "#/$defs/tz" },
+        "homeTz": { "$ref": "#/$defs/tz" },
+        "start": { "$ref": "#/$defs/time" },
+        "end": { "$ref": "#/$defs/time" },
+        "nights": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["lat", "lon"],
+      "properties": {
+        "name": { "type": "string" },
+        "lat": { "$ref": "#/$defs/lat" },
+        "lon": { "$ref": "#/$defs/lon" }
+      }
+    },
+    "features": {
+      "type": "object",
+      "description": "Fehlende Schalter gelten als true.",
+      "properties": {
+        "timeline": { "type": "boolean" }, "map": { "type": "boolean" }, "flights": { "type": "boolean" },
+        "cars": { "type": "boolean" }, "stays": { "type": "boolean" }, "places": { "type": "boolean" },
+        "infos": { "type": "boolean" }, "weather": { "type": "boolean" }, "aurora": { "type": "boolean" },
+        "sun": { "type": "boolean" }, "packing": { "type": "boolean" }, "notes": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "flights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "airline": { "type": "string" },
+          "booking": { "type": "string" },
+          "info": { "type": "string" },
+          "legs": {
+            "type": "array",
+            "description": "Teilstrecken in Flugreihenfolge.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "no": { "type": "string" },
+                "from": { "$ref": "#/$defs/iata" },
+                "fromName": { "type": "string" },
+                "dep": { "$ref": "#/$defs/time" },
+                "depApprox": { "type": "boolean" },
+                "depZone": { "type": "string" },
+                "to": { "$ref": "#/$defs/iata" },
+                "toName": { "type": "string" },
+                "arr": { "$ref": "#/$defs/time" },
+                "arrApprox": { "type": "boolean" },
+                "arrZone": { "type": "string" },
+                "note": { "type": "string" },
+                "fromLat": { "$ref": "#/$defs/lat" }, "fromLon": { "$ref": "#/$defs/lon" },
+                "toLat": { "$ref": "#/$defs/lat" }, "toLon": { "$ref": "#/$defs/lon" }
+              }
+            }
+          },
+          "pax": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "ticket": { "type": "string" },
+                "seat": { "type": "string" },
+                "bags": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "address": { "type": "string" },
+          "mapsQuery": { "type": "string" },
+          "lat": { "$ref": "#/$defs/lat" },
+          "lon": { "$ref": "#/$defs/lon" },
+          "booking": { "type": "string" },
+          "refs": { "type": "array", "items": { "type": "object", "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
+          "checkin": { "$ref": "#/$defs/stayTime" },
+          "checkout": { "$ref": "#/$defs/stayTime" },
+          "links": { "type": "array", "items": { "type": "object", "properties": { "label": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" } } } },
+          "phone": { "type": "string" },
+          "whatsapp": { "type": "string", "pattern": "^https://" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "cars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string" }, "broker": { "type": "string" }, "booking": { "type": "string" },
+          "vehicle": { "type": "string" }, "features": { "type": "string" }, "extras": { "type": "string" },
+          "km": { "type": "string" }, "fuel": { "type": "string" },
+          "pickup": { "$ref": "#/$defs/carPoint" },
+          "return": { "$ref": "#/$defs/carPoint" },
+          "phone": { "type": "string" }, "hours": { "type": "string" },
+          "insurance": { "type": "array", "items": { "type": "string" } },
+          "deposit": { "type": "string" }, "note": { "type": "string" }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" }, "name": { "type": "string" }, "q": { "type": "string" },
+          "kind": { "$ref": "#/$defs/kind" }, "note": { "type": "string" },
+          "lat": { "$ref": "#/$defs/lat" }, "lon": { "$ref": "#/$defs/lon" }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t", "title"],
+        "properties": {
+          "t": { "$ref": "#/$defs/time" }, "title": { "type": "string" }, "detail": { "type": "string" },
+          "kind": { "$ref": "#/$defs/kind" }, "zone": { "type": "string" },
+          "approx": { "type": "boolean" }, "noTime": { "type": "boolean" },
+          "airport": { "$ref": "#/$defs/iata" }, "place": { "type": "string" },
+          "lat": { "$ref": "#/$defs/lat" }, "lon": { "$ref": "#/$defs/lon" }
+        }
+      }
+    },
+    "infos": {
+      "type": "array",
+      "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "string" }], "minItems": 2, "maxItems": 2 }
+    },
+    "packing": {
+      "type": "array",
+      "items": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string" }, "done": { "type": "boolean" } } }
+    },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "time": {
+      "type": "string",
+      "description": "Ortszeit mit UTC-Offset des Orts an diesem Datum, z. B. 2027-05-10T09:00:00+02:00",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)$"
+    },
+    "tz": { "type": "string", "description": "IANA-Zeitzone, z. B. Europe/Berlin" },
+    "iata": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+    "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+    "kind": { "enum": ["stay", "flight", "car", "shop", "fuel", "other"] },
+    "stayTime": {
+      "type": "object",
+      "properties": { "t": { "$ref": "#/$defs/time" }, "text": { "type": "string" }, "noTime": { "type": "boolean" } }
+    },
+    "carPoint": {
+      "type": "object",
+      "properties": {
+        "t": { "$ref": "#/$defs/time" }, "place": { "type": "string" }, "airport": { "$ref": "#/$defs/iata" },
+        "mapsQuery": { "type": "string" }, "lat": { "$ref": "#/$defs/lat" }, "lon": { "$ref": "#/$defs/lon" }
+      }
+    }
+  }
+}

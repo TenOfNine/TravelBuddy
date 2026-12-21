@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "trip": {
+    "id": "beispiel-algarve",
+    "title": "Beispielreise Algarve",
+    "tz": "Europe/Lisbon",
+    "homeTz": "Europe/Berlin"
+  },
+  "location": { "name": "Lagos", "lat": 37.10, "lon": -8.67 },
+  "features": {
+    "timeline": true, "map": true, "flights": true, "cars": true, "stays": true, "places": true, "infos": true,
+    "weather": true, "aurora": false, "sun": true, "packing": true, "notes": true
+  },
+  "flights": [
+    {
+      "label": "Hinflug", "airline": "Beispiel Air", "booking": "ABC123", "info": "Economy",
+      "legs": [
+        { "no": "XX100", "from": "FRA", "fromName": "Frankfurt", "dep": "2030-05-10T09:00:00+02:00", "to": "LIS", "toName": "Lissabon", "arr": "2030-05-10T11:05:00+01:00" },
+        { "no": "XX200", "from": "LIS", "fromName": "Lissabon", "dep": "2030-05-10T12:30:00+01:00", "to": "FAO", "toName": "Faro", "arr": "2030-05-10T13:15:00+01:00" }
+      ],
+      "pax": [
+        { "name": "Person 1", "seat": "Beim Check-in", "bags": ["1 Handgepäck", "1 Koffer (23 kg)"] }
+      ]
+    },
+    {
+      "label": "Rückflug", "airline": "Beispiel Air", "booking": "ABC123",
+      "legs": [
+        { "no": "XX300", "from": "FAO", "fromName": "Faro", "dep": "2030-05-14T14:00:00+01:00", "to": "FRA", "toName": "Frankfurt", "arr": "2030-05-14T18:05:00+02:00" }
+      ]
+    }
+  ],
+  "cars": [
+    {
+      "provider": "Beispiel-Autovermietung", "booking": "CAR-0000", "vehicle": "Kleinwagen", "features": "Klimaanlage",
+      "km": "Unbegrenzt", "fuel": "Voll / voll",
+      "pickup": { "t": "2030-05-10T14:00:00+01:00", "place": "Flughafen Faro (FAO)" },
+      "return": { "t": "2030-05-14T12:00:00+01:00", "place": "Flughafen Faro (FAO)" },
+      "phone": "+49 000 0000000", "hours": "08:00–22:00",
+      "insurance": ["Vollkasko ohne Selbstbeteiligung"], "deposit": "Kaution ca. 300 €"
+    }
+  ],
+  "stays": [
+    {
+      "name": "Casa Exemplo", "address": "Rua Exemplo 1, Lagos, Portugal", "mapsQuery": "Lagos, Portugal",
+      "booking": "000000",
+      "refs": [{ "label": "Anreise-Nr.", "value": "0000" }],
+      "checkin": { "t": "2030-05-10T16:00:00+01:00", "text": "ab 16:00" },
+      "checkout": { "t": "2030-05-14T11:00:00+01:00", "text": "bis 11:00" },
+      "links": [{ "label": "Gästeportal", "url": "https://example.com" }],
+      "phone": "+49 000 0000000",
+      "note": "Schlüssel in der Box neben der Tür."
+    }
+  ],
+  "places": [
+    { "label": "Unterkunft", "name": "Casa Exemplo", "q": "Lagos, Portugal", "kind": "stay" },
+    { "label": "Flughafen", "name": "Flughafen Faro (FAO)", "q": "Faro Airport", "kind": "flight" },
+    { "label": "Einkaufen", "name": "Supermarkt", "q": "Supermarkt Lagos Portugal", "kind": "shop" },
+    { "label": "Tanken", "name": "Tankstelle", "q": "Tankstelle Lagos Portugal", "kind": "fuel" }
+  ],
+  "events": [
+    { "t": "2030-05-12T10:00:00+01:00", "kind": "other", "title": "Bootstour", "detail": "Treffpunkt Hafen", "lat": 37.10, "lon": -8.67, "place": "Hafen" }
+  ],
+  "infos": [["Notruf", "112"], ["Währung", "Euro"]],
+  "packing": [{ "text": "Sonnencreme", "done": false }, { "text": "Badesachen", "done": false }],
+  "notes": ""
+}
