@@ -204,3 +204,16 @@ svg.map .city text{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:va
 svg.map .city.big text{font-size:12px;font-weight:600;fill:var(--text);opacity:.85}
 .mapattr{position:absolute;left:8px;bottom:6px;font-size:10px;color:var(--muted);opacity:.8;pointer-events:none}
 svg.map .ptlbl{font-size:11.5px;font-weight:600;fill:var(--text);opacity:.9;paint-order:stroke;stroke:var(--map-land);stroke-width:3px;stroke-linejoin:round}
+/* Easter Egg */
+.wurst-fly{position:fixed;left:0;top:0;width:150px;z-index:30;pointer-events:none;will-change:transform;animation:wurst-fly 2.6s cubic-bezier(.45,.05,.55,.95) forwards;filter:drop-shadow(0 6px 10px rgb(0 0 0 / .35))}
+.wurst-fly svg{display:block;width:100%;height:auto}
+@keyframes wurst-fly{
+  0%{transform:translate(-180px,72vh) rotate(-25deg)}
+  35%{transform:translate(22vw,30vh) rotate(110deg)}
+  65%{transform:translate(55vw,38vh) rotate(250deg) scale(1.15)}
+  100%{transform:translate(calc(100vw + 40px),12vh) rotate(400deg)}
+}
+@media (prefers-reduced-motion: reduce){
+  .wurst-fly{left:50%;top:40%;animation:wurst-calm 1.8s ease forwards}
+  @keyframes wurst-calm{0%{opacity:0;transform:translate(-50%,-50%)}20%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+}

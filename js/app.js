@@ -25,6 +25,24 @@ function applyTheme() {
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
 
+/* ---------- Easter Egg: 7× auf „Übersicht“ tippen ---------- */
+const WURST = `<svg viewBox="0 0 240 110" aria-hidden="true">${'<defs> <linearGradient id="haut" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#D88A4A"/><stop offset=".55" stop-color="#B5652A"/><stop offset="1" stop-color="#8A4519"/> </linearGradient> </defs> <path d="M34 72 Q120 22 206 72" fill="none" stroke="#6B3410" stroke-width="40" stroke-linecap="round"/> <path d="M34 72 Q120 22 206 72" fill="none" stroke="url(#haut)" stroke-width="34" stroke-linecap="round"/> <path d="M52 60 Q120 26 188 60" fill="none" stroke="#F2B27A" stroke-width="6" stroke-linecap="round" opacity=".55"/> <g stroke="#5A2A0C" stroke-width="5" stroke-linecap="round" opacity=".75"> <path d="M70 46 l14 18"/><path d="M98 38 l14 18"/><path d="M126 36 l14 18"/><path d="M154 40 l14 18"/> </g> <path d="M60 50 q8 -10 16 -2 t16 -4 t16 -2 t16 0 t16 2 t16 4 t16 6" fill="none" stroke="#F5C518" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/> <circle cx="17" cy="80" r="5" fill="#6B3410"/><circle cx="223" cy="80" r="5" fill="#6B3410"/>'}</svg>`;
+let wurstTaps = 0, wurstLast = 0;
+function wurstTap() {
+  const now = Date.now();
+  wurstTaps = now - wurstLast < 1500 ? wurstTaps + 1 : 1;
+  wurstLast = now;
+  if (wurstTaps < 7) return;
+  wurstTaps = 0;
+  const el = document.createElement('div');
+  el.className = 'wurst-fly';
+  el.innerHTML = WURST;
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+  setTimeout(() => el.remove(), 4000);
+  toast('Mahlzeit!');
+}
+
 /* ---------- Navigation ---------- */
 function tabsFor(c) {
   const f = c.features;
@@ -423,6 +441,7 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 30 * 60000);
 $('#net').addEventListener('click', () => refresh(true));
+$('#tabs').addEventListener('click', (e) => { if (e.target.closest('a[href="#uebersicht"]')) wurstTap(); });
 
 applyTheme();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

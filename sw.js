@@ -1,7 +1,7 @@
 // Service Worker: hält die App offline verfügbar.
 // Reisedaten liegen NICHT hier, sondern nur im lokalen Speicher des Geräts.
 // Live-Daten (Wetter, Kp) laufen nicht über den Cache, die App speichert sie selbst.
-const CACHE = 'travelbuddy-v9';
+const CACHE = 'travelbuddy-v10';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/app.js', 'js/util.js', 'js/model.js', 'js/state.js', 'js/codec.js', 'js/live.js', 'js/views.js', 'js/sun.js', 'js/map.js',

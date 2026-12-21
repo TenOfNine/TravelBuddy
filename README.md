@@ -48,7 +48,7 @@ Buchungsbestätigungen zusammen mit [`docs/CONFIG.md`](docs/CONFIG.md) an eine K
 
 ### Updates der App
 
-Nach Änderungen am Code in `sw.js` die Zeile `const CACHE = 'travelbuddy-v9'` hochzählen. Die App holt sich die neue Version beim nächsten Öffnen mit Verbindung (ggf. einmal schließen und neu öffnen).
+Nach Änderungen am Code in `sw.js` die Zeile `const CACHE = 'travelbuddy-v10'` hochzählen. Die App holt sich die neue Version beim nächsten Öffnen mit Verbindung (ggf. einmal schließen und neu öffnen).
 
 Reisedaten, Packliste und Notizen bleiben bei Updates erhalten – sie hängen an der Adresse der App. Neu importieren muss man nur, wenn sich die Adresse ändert (z. B. Repo umbenannt oder eigene Domain).
 
