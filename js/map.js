@@ -2,8 +2,10 @@
 // vorprojiziert in Web-Mercator. Die Welt ist 1000 Einheiten breit; Bildschirm = Welt · k + (tx, ty).
 import { esc } from './util.js';
 
-let worldP = null, airportsP = null;
+let worldP = null, airportsP = null, citiesP = null;
 export const loadWorld = () => (worldP ||= fetch('data/world.json').then((r) => r.json()));
+// Städte: [Name, x, y, Stufe] nach Einwohnern absteigend (Stufe 0 = ab 3 Mio. … 6 = ab 5.000)
+export const loadCities = () => (citiesP ||= fetch('data/cities.json').then((r) => r.json()).then((d) => d.c || []).catch(() => []));
 export const loadAirports = () => (airportsP ||= fetch('data/airports.json').then((r) => r.json()).then((d) => d.a || {}));
 
 export function merc(lat, lon) {
@@ -72,8 +74,24 @@ export function buildScene(c, events, airports) {
   const extras = (c.features.places ? c.places : []).filter((p) => typeof p.lat === 'number' && typeof p.lon === 'number')
     .map((p) => { const [x, y] = merc(p.lat, p.lon); return { x, y, name: p.name, kind: p.kind || 'other' }; })
     .filter((p) => !points.some((q) => Math.abs(q.x - p.x) < 0.05 && Math.abs(q.y - p.y) < 0.05));
+  // Regionen: Orte, die näher als ~300 km beieinander liegen, gehören zusammen (z. B. Flughafen + Unterkunft vor Ort)
+  const parent = points.map((_, i) => i);
+  const root = (i) => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+    if (km(points[i], points[j]) < 300) parent[root(i)] = root(j);
+  }
+  points.forEach((p, i) => { p.cluster = root(i); });
   return { points, routes, evPoint, extras };
 }
+
+function km(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+// Weltkoordinaten-Einheiten für eine Strecke in km bei gegebener Breite
+const kmToUnits = (kmv, lat) => kmv / (40075 / 1000 * Math.cos(lat * Math.PI / 180));
 
 /* ---------- Zielland ---------- */
 function rings(d) {
@@ -118,7 +136,7 @@ export class MapView {
       <rect class="sea" width="100%" height="100%"></rect>
       <g class="world">${world.countries.map((ct) => `<path d="${ct.d}" class="${dest && ct.id === dest.id ? 'dest' : ''}" vector-effect="non-scaling-stroke"></path>`).join('')}</g>
       <g class="overlay"></g>
-    </svg>${interactive ? '<div class="mapctl"><button type="button" data-z="1" aria-label="Hineinzoomen">+</button><button type="button" data-z="-1" aria-label="Herauszoomen">−</button><button type="button" data-z="0" aria-label="Alle Orte zeigen">⤢</button></div>' : ''}`;
+    </svg>${interactive ? '<div class="mapattr">© GeoNames · Natural Earth</div><div class="mapctl"><button type="button" data-z="1" aria-label="Hineinzoomen">+</button><button type="button" data-z="-1" aria-label="Herauszoomen">−</button><button type="button" data-z="0" aria-label="Alle Orte zeigen">⤢</button></div>' : ''}`;
     this.svg = el.querySelector('svg'); this.gWorld = el.querySelector('.world'); this.gOver = el.querySelector('.overlay');
     this.size();
     this.ro = new ResizeObserver(() => { const cx = this.center(); this.size(); this.centerOn(cx[0], cx[1], this.k, false); });
@@ -134,9 +152,8 @@ export class MapView {
   setScene(scene) { this.scene = scene; this.draw(); }
 
   /** Rahmen (Weltkoordinaten) einpassen. */
-  fit(box, pad = 28, animate = false) {
+  fit(box, pad = 28, animate = false, minSpan = 1.2) {
     let [x0, y0, x1, y1] = box;
-    const minSpan = 1.2;   // ca. 50 km – nie extrem weit hineinzoomen
     if (x1 - x0 < minSpan) { const m = (x0 + x1) / 2; x0 = m - minSpan / 2; x1 = m + minSpan / 2; }
     if (y1 - y0 < minSpan) { const m = (y0 + y1) / 2; y0 = m - minSpan / 2; y1 = m + minSpan / 2; }
     const k = this.clampK(Math.min((this.w - 2 * pad) / (x1 - x0), (this.h - 2 * pad) / (y1 - y0)));
@@ -178,7 +195,7 @@ export class MapView {
 
   draw() {
     const { points, routes, extras } = this.scene, act = this.active;
-    let html = '';
+    let html = this.cityLabels();
     for (const [ri, r] of routes.entries()) {
       const [x1, y1] = this.scr(points[r.a]), [x2, y2] = this.scr(points[r.b]);
       const on = act.routes.includes(ri);
@@ -213,6 +230,30 @@ export class MapView {
     this.gOver.innerHTML = html;
   }
 
+  setCities(list) { this.cities = list; this.draw(); }
+
+  /**
+   * Hebt ein Ereignis hervor und zoomt passend: bei Flügen auf die Strecke,
+   * sonst auf die Region (alle Orte in der Nähe, z. B. vor Ort am Reiseziel).
+   */
+  focusEvent(evIdx, animate = true) {
+    const sc = this.scene, pi = sc.evPoint[evIdx];
+    const routes = sc.routes.flatMap((r, ri) => (r.kind === 'flight' && r.events.includes(evIdx) ? [ri] : []));
+    this.active = { point: pi, routes: sc.routes.flatMap((r, ri) => (r.events.includes(evIdx) ? [ri] : [])) };
+    let pts = [];
+    if (routes.length) routes.forEach((ri) => pts.push(sc.points[sc.routes[ri].a], sc.points[sc.routes[ri].b]));
+    else if (pi >= 0) {
+      const cl = sc.points[pi].cluster;
+      pts = sc.points.filter((p) => p.cluster === cl);
+      const near = sc.extras.filter((e) => pts.some((p) => Math.hypot(p.x - e.x, p.y - e.y) < kmToUnits(300, p.lat)));
+      pts = pts.concat(near.map((e) => ({ ...e, lat: sc.points[pi].lat })));
+    }
+    if (!pts.length) return this.draw();
+    const lat = pts[0].lat ?? 50;
+    const box = this.boxOf(pts.map((p) => [p.x, p.y]));
+    this.fit(box, 64, animate, kmToUnits(pts.length > 1 ? 200 : 260, lat));
+  }
+
   /** Hebt den Ort eines Ereignisses hervor und holt ihn bei Bedarf ins Bild. */
   highlight(pointIdx, routeIdx = [], animate = true, ensure = true) {
     this.active = { point: pointIdx, routes: routeIdx };
@@ -226,6 +267,48 @@ export class MapView {
     const box = this.boxOf(pts.map((p) => [p.x, p.y]));
     const needK = Math.min((this.w - 60) / Math.max(1e-6, box[2] - box[0]), (this.h - 60) / Math.max(1e-6, box[3] - box[1]));
     this.centerOn((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, this.clampK(Math.min(this.k, needK)), animate);
+  }
+
+  /** Städtenamen je nach Zoomstufe, ohne Überlappungen. */
+  cityLabels() {
+    if (!this.cities?.length) return '';
+    const k = this.k;
+    // Maßstab in km pro Pixel an der Bildmitte (Mercator streckt nach Norden/Süden)
+    const cy = (this.h / 2 - this.ty) / k;
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * cy / 1000))) * 180 / Math.PI;
+    const kmPx = 40.075 * Math.cos(lat * Math.PI / 180) / k;
+    const maxTier = kmPx > 32 ? 0 : kmPx > 16 ? 1 : kmPx > 8 ? 2 : kmPx > 4 ? 3 : kmPx > 2 ? 4 : kmPx > 1.1 ? 5 : 6;
+    const boxes = [];
+    if (this.interactive) boxes.push([0, this.h - 20, 170, this.h], [this.w - 56, this.h - 150, this.w, this.h]);   // Quellenangabe, Zoom-Buttons
+    // Reiseorte freihalten
+    for (const p of this.scene.points) { const [x, y] = this.scr(p); boxes.push([x - 10, y - 10, x + 10, y + 10]); }
+    if (this.active.point >= 0) { const [x, y] = this.scr(this.scene.points[this.active.point]); boxes.push([x - 140, y - 30, x + 140, y + 4]); }
+    const hit = (b) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    let html = '', n = 0;
+    // Namen der übrigen Reiseorte, wenn Platz ist (haben Vorrang vor Städten)
+    this.scene.points.forEach((p, i) => {
+      if (i === this.active.point || !p.name) return;
+      const [x, y] = this.scr(p);
+      if (x < 4 || y < 12 || x > this.w - 4 || y > this.h - 4) return;
+      const w = p.name.length * 6.4 + 8, right = x < this.w - w - 12;
+      const b = right ? [x + 9, y - 8, x + 9 + w, y + 8] : [x - 9 - w, y - 8, x - 9, y + 8];
+      if (boxes.some((o, j) => j >= this.scene.points.length + (this.interactive ? 2 : 0) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return;
+      boxes.push(b);
+      html += `<text class="ptlbl" x="${right ? x + 10 : x - 10}" y="${y + 4}" text-anchor="${right ? 'start' : 'end'}">${esc(p.name)}</text>`;
+    });
+    for (const [name, wx, wy, tier] of this.cities) {
+      if (tier > maxTier) break;
+      const x = wx * k + this.tx, y = wy * k + this.ty;
+      if (x < 4 || y < 12 || x > this.w - 4 || y > this.h - 4) continue;
+      const big = tier <= Math.max(0, maxTier - 2);
+      const w = name.length * (big ? 6.6 : 6) + 8;
+      const b = [x - 3, y - 14, x + w, y + 4];
+      if (hit(b)) continue;
+      boxes.push(b);
+      html += `<g class="city${big ? ' big' : ''}"><circle cx="${x}" cy="${y}" r="${big ? 2.6 : 2}"></circle><text x="${x + 5}" y="${y - 4}">${esc(name)}</text></g>`;
+      if (++n >= 40) break;
+    }
+    return html;
   }
 
   bind() {

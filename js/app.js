@@ -6,7 +6,7 @@ import { encodeConfig, decodeConfig } from './codec.js';
 import * as live from './live.js';
 import * as V from './views.js';
 import { events } from './model.js';
-import { loadWorld, loadAirports, buildScene, MapView, countryAt, mainBox } from './map.js';
+import { loadWorld, loadAirports, loadCities, buildScene, MapView, countryAt, mainBox } from './map.js';
 
 let pending = null;      // geprüfter, noch nicht gespeicherter Import
 let prepared = null;     // vorbereiteter Export (für Teilen ohne Verzögerung)
@@ -52,7 +52,7 @@ function render() {
       case 'zeitstrahl': html = V.timeline(c); break;
       case 'reise': html = V.trip(c, st); break;
       case 'wetter': html = V.weather(c); break;
-      case 'einstellungen': html = V.settings(c, trips.list(), c?.trip.id, store.get('tb.theme', 'system')); break;
+      case 'einstellungen': html = V.settings(c, trips.list(), c?.trip.id, store.get('tb.theme', 'system'), store.get('tb.mapFollow', true)); break;
       case 'import': html = V.importView(!!c); break;
       case 'merge': html = V.mergeView(pending, trips.state(pending.targetId)); break;
       default: html = V.overview(c, st);
@@ -130,38 +130,49 @@ async function mountMaps(c, token) {
     const mv = new MapView(tl, world, { interactive: true, dest, label: 'Karte aller Orte der Reise' });
     mv.setScene(scene); mv.fitAll();
     views.push(mv);
+    const follow = store.get('tb.mapFollow', true);   // Karte folgt dem Scrollen (sonst nur per Antippen)
     const lis = $$('.tl li[data-ev]');
-    const routesOf = (i) => scene.routes.flatMap((r, ri) => (r.events.includes(i) ? [ri] : []));
+    const smooth = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cur = -1;
-    const activate = (i, animate = true) => {
+    const activate = (i, zoom = true) => {
       if (i === cur) return; cur = i;
       lis.forEach((li) => li.classList.toggle('active', +li.dataset.ev === i));
-      mv.highlight(scene.evPoint[i], routesOf(i), animate, animate);   // beim Öffnen Gesamtansicht behalten
+      if (zoom) mv.focusEvent(i, smooth());
+      else mv.highlight(scene.evPoint[i], scene.routes.flatMap((r, ri) => (r.events.includes(i) ? [ri] : [])), false, false);
     };
-    // aktiv ist der Eintrag, der gerade unter der Karte steht
-    const pick = (animate = true) => {
-      const line = tl.getBoundingClientRect().bottom + 40;
+    // Aktiv ist der Eintrag an der „Lese-Linie“. Sie sitzt knapp unter der Karte und wandert gegen Ende
+    // der Liste nach unten – so werden auch die letzten Einträge aktiv, ohne leeren Platz anzuhängen.
+    const pick = (zoom = true) => {
+      const top = tl.getBoundingClientRect().bottom + 40;
+      const bottom = window.innerHeight - 110;
+      const rest = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      const range = Math.max(1, bottom - top);
+      const line = rest < range ? top + (1 - rest / range) * (bottom - top) : top;
       let best = lis[0];
       for (const li of lis) { if (li.getBoundingClientRect().top <= line) best = li; else break; }
-      if (best) activate(+best.dataset.ev, animate);
+      if (best) activate(+best.dataset.ev, zoom);
     };
     const scrollToEv = (i) => {
       const li = lis.find((x) => +x.dataset.ev === i); if (!li) return;
-      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollBy({ top: li.getBoundingClientRect().top - tl.getBoundingClientRect().bottom - 16, behavior: smooth ? 'smooth' : 'auto' });
       activate(i);
+      const off = li.getBoundingClientRect().top - tl.getBoundingClientRect().bottom - 16;
+      if (follow) { ignoreUntil = performance.now() + 900; window.scrollBy({ top: off, behavior: smooth() ? 'smooth' : 'auto' }); }
+      else if (li.getBoundingClientRect().top < tl.getBoundingClientRect().bottom || li.getBoundingClientRect().bottom > window.innerHeight - 100) {
+        window.scrollBy({ top: off, behavior: smooth() ? 'smooth' : 'auto' });
+      }
     };
-    let raf = 0;
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => pick()); };
+    let raf = 0, ignoreUntil = 0;
+    const onScroll = () => { if (performance.now() < ignoreUntil) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => pick()); };
     const onClick = (e) => { const li = e.target.closest('.tl li[data-ev]'); if (li) scrollToEv(+li.dataset.ev); };
     const onKey = (e) => { const li = e.target.closest?.('.tl li[data-ev]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); scrollToEv(+li.dataset.ev); } };
     mv.onPointTap = (pi) => scrollToEv(scene.points[pi].events[0]);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (follow) window.addEventListener('scroll', onScroll, { passive: true });
     $('#view').addEventListener('click', onClick);
     $('#view').addEventListener('keydown', onKey);
-    pick(false);
+    if (follow) pick(false);   // beim Öffnen Gesamtansicht behalten, erst beim Scrollen zoomen
     views.cleanup = () => { window.removeEventListener('scroll', onScroll); $('#view').removeEventListener('click', onClick); $('#view').removeEventListener('keydown', onKey); cancelAnimationFrame(raf); };
   }
+  loadCities().then((list) => { if (token === renderToken) views.forEach((v) => v.setCities(list)); });
   mapCleanup = () => { views.cleanup?.(); views.forEach((v) => v.destroy()); };
 }
 
@@ -352,6 +363,8 @@ document.addEventListener('change', async (e) => {
   } else if (t.matches('[data-feature]')) {
     const all = trips.all(); all[c.trip.id].features = { ...c.features, [t.dataset.feature]: t.checked };
     trips.save(all[c.trip.id]); render();
+  } else if (t.id === 'mapFollow') {
+    store.set('tb.mapFollow', t.checked);
   } else if (t.name === 'theme') {
     store.set('tb.theme', t.value); applyTheme();
   } else if (t.name === 'exScope') {

@@ -195,7 +195,12 @@ svg.map .lbl{font-size:12.5px;font-weight:600;fill:var(--text);paint-order:strok
 .tl li.active{background:var(--inset);margin:0 -8px;padding:0 8px}
 .tl li.active .title{color:var(--green)}
 .tl li.active .dot{transform:scale(1.25)}
-.tlspacer{height:45vh}
+.tlend{text-align:center;margin:4px 0 0}
 .maptile{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .mappreview{height:96px;background:var(--map-sea);position:relative}
 .maptile-txt{padding:10px 12px}
+svg.map .city circle{fill:var(--muted);opacity:.8}
+svg.map .city text{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--map-land);stroke-width:3px;stroke-linejoin:round}
+svg.map .city.big text{font-size:12px;font-weight:600;fill:var(--text);opacity:.85}
+.mapattr{position:absolute;left:8px;bottom:6px;font-size:10px;color:var(--muted);opacity:.8;pointer-events:none}
+svg.map .ptlbl{font-size:11.5px;font-weight:600;fill:var(--text);opacity:.9;paint-order:stroke;stroke:var(--map-land);stroke-width:3px;stroke-linejoin:round}

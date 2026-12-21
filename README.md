@@ -12,7 +12,7 @@ Offline-fähige Reise-App (PWA) fürs Smartphone: Übersicht, Zeitstrahl, Flüge
 - Beim erneuten Import einer vorhandenen Reise oder beim Import von Packliste & Notizen: **Zusammenführen** (Auswahl der neuen Packlisten-Einträge, Notizen anhängen / behalten / ersetzen)
 - **Funktionen pro Reise ein-/ausschaltbar**, Grunddaten als Formular, alle Details im JSON-Editor
 - Zeitstrahl wird automatisch aus Flügen, Mietwagen und Unterkünften erzeugt, Umstiegszeiten werden berechnet
-- **Karte** (offline): Im Zeitstrahl zeigt eine interaktive Karte alle Orte und Strecken der Reise; beim Scrollen wird der aktuelle Eintrag hervorgehoben. Die Übersicht enthält eine Kartenvorschau des Ziellands
+- **Karte** (offline): Im Zeitstrahl zeigt eine interaktive Karte alle Orte und Strecken der Reise; beim Scrollen wird der aktuelle Eintrag hervorgehoben und die Karte zoomt passend (Flugstrecke bzw. Region vor Ort). Städtenamen erscheinen je nach Zoomstufe. In den Einstellungen lässt sich das Mitführen abschalten – dann zeigt die Karte Orte nur beim Antippen eines Eintrags. Die Übersicht enthält eine Kartenvorschau des Ziellands
 - **Helles und dunkles Design**: folgt der Systemeinstellung, in den Einstellungen unter „Darstellung“ fest auf Hell oder Dunkel stellbar
 - Sonnenauf-/-untergang, Tageslicht und Dunkelheit werden **lokal berechnet** (offline, für jeden Reisetag)
 - Live-Daten ohne API-Key, direkt vom Gerät: Wetter von [Open-Meteo](https://open-meteo.com), Kp-Index von [NOAA SWPC](https://www.swpc.noaa.gov)
@@ -48,7 +48,7 @@ Buchungsbestätigungen zusammen mit [`docs/CONFIG.md`](docs/CONFIG.md) an eine K
 
 ### Updates der App
 
-Nach Änderungen am Code in `sw.js` die Zeile `const CACHE = 'travelbuddy-v8'` hochzählen. Die App holt sich die neue Version beim nächsten Öffnen mit Verbindung (ggf. einmal schließen und neu öffnen).
+Nach Änderungen am Code in `sw.js` die Zeile `const CACHE = 'travelbuddy-v9'` hochzählen. Die App holt sich die neue Version beim nächsten Öffnen mit Verbindung (ggf. einmal schließen und neu öffnen).
 
 Reisedaten, Packliste und Notizen bleiben bei Updates erhalten – sie hängen an der Adresse der App. Neu importieren muss man nur, wenn sich die Adresse ändert (z. B. Repo umbenannt oder eigene Domain).
 
@@ -89,6 +89,7 @@ Links aus der Config werden nur angezeigt, wenn sie mit `https://`, `tel:` oder 
 
 - Ländergrenzen: [Natural Earth](https://www.naturalearthdata.com) 1:50m (gemeinfrei), über das Paket [world-atlas](https://github.com/topojson/world-atlas) (ISC), vorprojiziert in `data/world.json`
 - Flughäfen: [OurAirports](https://ourairports.com/data/) (gemeinfrei), mittlere und große Flughäfen mit IATA-Code, in `data/airports.json`
+- Städte: [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), Orte ab 5.000 Einwohnern über das Paket [all-the-cities](https://github.com/zeke/all-the-cities), auf Namen, Position und Größenstufe reduziert in `data/cities.json`
 
 ## Datenschutz
 

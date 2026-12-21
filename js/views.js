@@ -119,7 +119,7 @@ export function timeline(c) {
     <div class="row"><span class="xs muted">${ev.length} Ereignisse · Ortszeiten</span>
       <span class="xs legend"><span style="color:${KIND.flight}">● Flug</span><span style="color:${KIND.car}">● Auto</span><span style="color:${KIND.stay}">● Unterkunft</span></span></div>
     <ol class="tl">${items}</ol>
-  </section>${map ? '<div class="tlspacer" aria-hidden="true"></div>' : ''}`;
+  </section>${map ? '<p class="xs muted tlend">Ende der Reise · Tippe auf einen Eintrag, um ihn auf der Karte zu zeigen</p>' : ''}`;
 }
 
 /* ===================== Reise ===================== */
@@ -292,7 +292,7 @@ export function weatherTitle(c) {
 }
 
 /* ===================== Einstellungen ===================== */
-export function settings(c, all, activeId, theme = 'system') {
+export function settings(c, all, activeId, theme = 'system', mapFollow = true) {
   const r = c ? range(c) : null;
   const th = (v, t, sub) => `<label class="tripopt"><input type="radio" name="theme" value="${v}" ${theme === v ? 'checked' : ''}><span><b>${t}</b>${sub ? `<span class="xs muted">${sub}</span>` : ''}</span></label>`;
   return `<h1>Einstellungen</h1>
@@ -367,12 +367,13 @@ export function settings(c, all, activeId, theme = 'system') {
     <div class="stack" style="margin-top:12px" role="radiogroup" aria-label="Farbschema">
       ${th('system', 'Wie System', 'Folgt Hell/Dunkel des Handys')}${th('light', 'Hell', '')}${th('dark', 'Dunkel', '')}
     </div>
+    <label class="toggle" style="margin-top:12px"><span>Karte folgt beim Scrollen im Zeitstrahl<span class="xs muted" style="display:block">Aus: Orte nur durch Antippen eines Eintrags zeigen</span></span><input type="checkbox" id="mapFollow" role="switch" ${mapFollow ? 'checked' : ''}></label>
   </section>
 
   <section class="card">
     <h2>App</h2>
     <div class="btns"><button class="btn" type="button" data-action="refresh">Live-Daten aktualisieren</button>${c ? '<button class="btn" type="button" data-action="clear-cache">Live-Daten-Cache leeren</button>' : ''}</div>
-    <p class="xs muted" style="margin:10px 0 0">TravelBuddy · Daten bleiben ausschließlich auf diesem Gerät.</p>
+    <p class="xs muted" style="margin:10px 0 0">TravelBuddy · Daten bleiben ausschließlich auf diesem Gerät.<br>Kartendaten: Natural Earth · Flughäfen: OurAirports · Städte: GeoNames (CC BY 4.0)</p>
   </section>`;
 }
 
